@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mystic Sanctum - Dr. Strange WebXR & Hand Tracking App</title>
+  
+  <!-- MediaPipe Hand Tracking CDNs -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Three.js Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Webcam stream (hidden, used only for tracking and optional feed overlay) -->
+  <video id="webcam" playsinline autoplay muted></video>
+
+  <!-- Main Cyber-Mystical HUD -->
+  <main id="app-hud">
+    <header class="app-header">
+      <h1 class="mystic-title">Mystic Sanctum</h1>
+      <p class="subtitle font-outfit">Sling Ring Spatial Energy Manipulator</p>
+    </header>
+
+    <div class="hud-center">
+      <!-- Status Box -->
+      <div id="status-card" class="glass-card active">
+        <div class="loader-ring"></div>
+        <p id="status-message" class="font-outfit">Initializing mystic frequencies...</p>
+      </div>
+
+      <!-- Quick instructions -->
+      <div id="instructions" class="glass-card font-outfit">
+        <h3>SPELLCASTING GESTURES</h3>
+        <ul>
+          <li>🖐️ <strong>Open Hand:</strong> Cast and expand the Mystic Shield</li>
+          <li>✊ <strong>Closed Fist:</strong> Retract shield into a Core Energy Singularity</li>
+          <li>🖐️↔️✊ <strong>Flexing:</strong> Control the spin rate and particle emission</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- UI Overlay for Controlling Options -->
+    <div class="hud-bottom">
+      <div class="controls-panel glass-card">
+        <div class="control-group">
+          <label class="font-outfit font-bold">SPELL PRESETS</label>
+          <div class="preset-buttons">
+            <button class="preset-btn active" data-color="#ff7300" data-glow="#ffbb00">Eldritch Orange</button>
+            <button class="preset-btn" data-color="#00ffcc" data-glow="#00aa99">Agamotto Green</button>
+            <button class="preset-btn" data-color="#0066ff" data-glow="#33aaff">Dark Dimension Blue</button>
+            <button class="preset-btn" data-color="#ff0055" data-glow="#ff33aa">Crimson Chaos</button>
+          </div>
+        </div>
+
+        <div class="control-group slider-group">
+          <div class="slider-row">
+            <label class="font-outfit" for="shield-scale">Shield Size</label>
+            <span id="shield-scale-val" class="font-outfit">1.0x</span>
+          </div>
+          <input type="range" id="shield-scale" min="0.5" max="2.0" step="0.1" value="1.0">
+        </div>
+
+        <div class="control-group slider-group">
+          <div class="slider-row">
+            <label class="font-outfit" for="spark-density">Spark Emission</label>
+            <span id="spark-density-val" class="font-outfit">Medium</span>
+          </div>
+          <input type="range" id="spark-density" min="1" max="3" step="1" value="2">
+        </div>
+
+        <div class="action-buttons">
+          <button id="toggle-camera-btn" class="action-btn font-outfit">
+            <span class="icon">📷</span> Start Sling Ring Camera
+          </button>
+          <!-- WebXR Enter VR button will be injected or activated here -->
+          <div id="xr-button-container"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

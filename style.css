@@ -1,0 +1,448 @@
+/* Global Styles & Variables */
+:root {
+  --primary-color: #ff7300;
+  --glow-color: rgba(255, 115, 0, 0.6);
+  --bg-gradient: radial-gradient(circle at center, #110826 0%, #05020c 100%);
+  --panel-bg: rgba(15, 10, 25, 0.65);
+  --panel-border: rgba(255, 115, 0, 0.2);
+  --text-primary: #f0ebfa;
+  --text-muted: #a69ebd;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: 'Outfit', sans-serif;
+  color: var(--text-primary);
+}
+
+/* Fonts and Typographic styles */
+.font-outfit {
+  font-family: 'Outfit', sans-serif;
+}
+.font-bold {
+  font-weight: 600;
+}
+
+/* Three.js Canvas Container */
+#canvas-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+/* Webcam feed styled to overlay in background */
+#webcam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* Mirror camera feed so movements feel natural */
+  z-index: 1;
+  display: none; /* Controlled by Javascript */
+  background: var(--bg-gradient);
+}
+
+/* Show a mystical star background if webcam is off */
+body::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-gradient);
+  background-image: 
+    radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+    radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+    radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px);
+  background-size: 550px 550px, 350px 350px, 250px 250px;
+  background-position: 0 0, 40px 60px, 130px 270px;
+  animation: bgScroll 60s linear infinite;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+@keyframes bgScroll {
+  from { background-position: 0 0, 40px 60px, 130px 270px; }
+  to { background-position: 550px 550px, 390px 410px, 380px 820px; }
+}
+
+/* Main App HUD */
+#app-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.5rem;
+  z-index: 10;
+  pointer-events: none; /* Allow mouse events to pass to canvas when needed */
+}
+
+/* Headers */
+.app-header {
+  align-self: flex-start;
+  text-shadow: 0 0 15px var(--glow-color);
+  animation: pulseGlow 4s ease-in-out infinite;
+}
+
+.mystic-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 2.8rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #fff;
+  background: linear-gradient(45deg, #fff 30%, var(--primary-color) 80%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.subtitle {
+  font-size: 0.9rem;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 5px;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+/* Center HUD Cards */
+.hud-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.glass-card {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4),
+              inset 0 0 10px rgba(255, 255, 255, 0.05);
+  pointer-events: auto; /* Re-enable clicks for UI panels */
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card:hover {
+  border-color: var(--primary-color);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.5),
+              0 0 15px var(--glow-color);
+}
+
+/* Status Card */
+#status-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  transform: translateY(-20px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#status-card.active {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.loader-ring {
+  width: 24px;
+  height: 24px;
+  border: 2px solid transparent;
+  border-top-color: var(--primary-color);
+  border-right-color: var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* Instructions */
+#instructions {
+  max-width: 380px;
+  animation: slideInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#instructions h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  margin-bottom: 0.75rem;
+  color: var(--primary-color);
+  text-shadow: 0 0 8px var(--glow-color);
+}
+
+#instructions ul {
+  list-style: none;
+}
+
+#instructions li {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#instructions li strong {
+  color: #fff;
+}
+
+/* Bottom HUD Panels */
+.hud-bottom {
+  align-self: center;
+  width: 100%;
+  max-width: 680px;
+}
+
+.controls-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  animation: slideInUp 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.control-group label {
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+}
+
+.preset-buttons {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.preset-btn {
+  flex: 1;
+  min-width: 120px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 400;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.preset-btn.active {
+  background: rgba(255, 115, 0, 0.15);
+  border-color: var(--primary-color);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 0 12px var(--glow-color);
+  text-shadow: 0 0 5px #fff;
+}
+
+.preset-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Sliders */
+.slider-group {
+  margin-top: 0.25rem;
+}
+
+.slider-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.slider-row span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  box-shadow: 0 0 8px var(--primary-color);
+  transition: transform 0.1s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+/* Action Buttons */
+.action-buttons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.action-btn {
+  flex: 1;
+  background: linear-gradient(135deg, rgba(255, 115, 0, 0.8) 0%, rgba(200, 80, 0, 0.8) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 0.85rem 1.5rem;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: 0 4px 15px rgba(255, 115, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 115, 0, 0.5),
+              0 0 15px var(--glow-color);
+}
+
+.action-btn:active {
+  transform: translateY(0);
+}
+
+.action-btn.active {
+  background: linear-gradient(135deg, rgba(220, 0, 0, 0.8) 0%, rgba(160, 0, 0, 0.8) 100%);
+  box-shadow: 0 4px 15px rgba(220, 0, 0, 0.3);
+}
+
+.action-btn.active:hover {
+  box-shadow: 0 6px 20px rgba(220, 0, 0, 0.5),
+              0 0 15px rgba(220, 0, 0, 0.5);
+}
+
+/* Styling standard VR Button built by Three.js */
+#xr-button-container {
+  display: flex;
+  flex: 1;
+}
+
+#xr-button-container button {
+  width: 100% !important;
+  height: auto !important;
+  padding: 0.85rem 1.5rem !important;
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  background: linear-gradient(135deg, rgba(80, 0, 180, 0.8) 0%, rgba(50, 0, 120, 0.8) 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 15px rgba(80, 0, 180, 0.3) !important;
+  transition: all 0.3s ease !important;
+  position: static !important; /* Override absolute positioning */
+  cursor: pointer !important;
+}
+
+#xr-button-container button:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 20px rgba(80, 0, 180, 0.5),
+              0 0 15px rgba(80, 0, 180, 0.5) !important;
+}
+
+/* Animations */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { text-shadow: 0 0 15px var(--glow-color); }
+  50% { text-shadow: 0 0 25px var(--glow-color), 0 0 5px rgba(255,255,255,0.4); }
+}
+
+@keyframes slideInUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* WebXR tracking overlay indicator for palm position */
+.xr-hand-indicator {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--primary-color);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--primary-color);
+  pointer-events: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  #app-hud {
+    padding: 1.5rem;
+  }
+  
+  .mystic-title {
+    font-size: 2.2rem;
+  }
+  
+  .subtitle {
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+  }
+  
+  .glass-card {
+    padding: 1.25rem;
+  }
+  
+  .preset-btn {
+    min-width: 100px;
+    font-size: 0.8rem;
+    padding: 0.5rem 0.75rem;
+  }
+}
